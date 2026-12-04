@@ -1,27 +1,27 @@
-import { ADDONS, PACKAGES } from '../data/catalog';
+import { BookingAddon, PackageTier } from '../types/booking';
 
-export function calculateEstimate(
-  packageId: string,
+export function calculateEstimateNgn(
+  pkg: PackageTier,
   guestCount: number,
-  addonIds: string[]
+  addons: BookingAddon[],
+  selectedAddonIds: string[]
 ): number {
-  const pkg = PACKAGES.find((p) => p.id === packageId) ?? PACKAGES[1];
-  const addonsTotal = addonIds.reduce((sum, id) => {
-    const addon = ADDONS.find((a) => a.id === id);
-    return sum + (addon ? addon.price : 0);
+  const addonsTotal = selectedAddonIds.reduce((sum, id) => {
+    const addon = addons.find((a) => a.id === id);
+    return sum + (addon ? addon.priceNgn : 0);
   }, 0);
-  return pkg.basePrice + pkg.pricePerGuest * guestCount + addonsTotal;
+  return pkg.basePriceNgn + pkg.pricePerGuestNgn * guestCount + addonsTotal;
 }
 
-export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
+export function formatNaira(amount: number): string {
+  return new Intl.NumberFormat('en-NG', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'NGN',
     maximumFractionDigits: 0,
   }).format(amount);
 }
 
 export function generateBookingReference(): string {
   const rand = Math.floor(1000 + Math.random() * 9000);
-  return `SIP-2026-${rand}`;
+  return `SIP-NG-${rand}`;
 }

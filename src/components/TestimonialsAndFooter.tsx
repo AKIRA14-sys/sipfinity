@@ -1,8 +1,16 @@
 import { motion } from 'framer-motion';
-import { Star, Sparkles, Mail, Phone, MapPin, Instagram } from 'lucide-react';
-import { TESTIMONIALS } from '../data/catalog';
+import { Star, Leaf, Mail, Phone, MapPin, Instagram } from 'lucide-react';
+import { SiteSettings, TestimonialItem } from '../types/booking';
 
-export function TestimonialsAndFooter() {
+interface TestimonialsAndFooterProps {
+  settings: SiteSettings;
+  testimonials: TestimonialItem[];
+}
+
+export function TestimonialsAndFooter({
+  settings,
+  testimonials,
+}: TestimonialsAndFooterProps) {
   return (
     <>
       {/* Testimonials */}
@@ -15,15 +23,15 @@ export function TestimonialsAndFooter() {
             className="text-center max-w-2xl mx-auto mb-14"
           >
             <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-medium">
-              Client Stories
+              Nigerian Client Stories
             </span>
             <h2 className="font-display text-4xl sm:text-5xl font-medium mt-3 text-[#FAF8F5]">
-              Loved by <span className="italic gold-gradient-text">Discerning Hosts</span>
+              Loved Across <span className="italic gold-gradient-text">Lagos &amp; Beyond</span>
             </h2>
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-6">
-            {TESTIMONIALS.map((t, i) => (
+            {testimonials.map((t, i) => (
               <motion.div
                 key={t.id}
                 initial={{ opacity: 0, y: 24 }}
@@ -35,7 +43,7 @@ export function TestimonialsAndFooter() {
               >
                 <div>
                   <div className="flex gap-1 mb-4">
-                    {Array.from({ length: 5 }).map((_, idx) => (
+                    {Array.from({ length: t.rating }).map((_, idx) => (
                       <Star
                         key={idx}
                         className="w-4 h-4 fill-[#D4AF37] text-[#D4AF37]"
@@ -47,8 +55,10 @@ export function TestimonialsAndFooter() {
                   </p>
                 </div>
                 <div className="mt-6 pt-4 border-t border-white/10">
-                  <p className="font-display text-xl font-semibold text-[#FAF8F5]">{t.name}</p>
-                  <p className="text-xs text-[#D4AF37] mt-0.5">{t.role}</p>
+                  <p className="font-display text-xl font-semibold text-[#FAF8F5]">
+                    {t.clientName}
+                  </p>
+                  <p className="text-xs text-[#D4AF37] mt-0.5">{t.roleOrEvent}</p>
                 </div>
               </motion.div>
             ))}
@@ -63,15 +73,20 @@ export function TestimonialsAndFooter() {
             <div className="lg:col-span-2 space-y-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full gold-shimmer-bg flex items-center justify-center text-[#09090B]">
-                  <Sparkles className="w-4 h-4" />
+                  <Leaf className="w-4 h-4" />
                 </div>
-                <span className="font-display text-2xl font-semibold tracking-wider">
-                  SIPFINITY <span className="gold-gradient-text">&amp; MORE</span>
-                </span>
+                <div>
+                  <span className="font-display text-2xl font-semibold tracking-wider block leading-none">
+                    SIPFINITY <span className="gold-gradient-text">&amp; MORE</span>
+                  </span>
+                  <span className="text-[10px] uppercase tracking-[0.22em] text-[#D4AF37]">
+                    {settings.motto}
+                  </span>
+                </div>
               </div>
               <p className="text-sm text-[#A1A1AA] max-w-md leading-relaxed">
-                Bespoke mobile bar architecture, artisanal mixology, and seamless event booking
-                for weddings, corporate galas, and private luxury celebrations.
+                Nigerian artisanal Tigernut (Kunun Aya), Hibiscus Zobo, layered Greek Parfaits,
+                and creamy Yogurt—freshly crafted with zero preservatives and zero waste.
               </p>
             </div>
 
@@ -81,13 +96,13 @@ export function TestimonialsAndFooter() {
               </h4>
               <div className="space-y-2.5 text-sm text-[#A1A1AA]">
                 <p className="flex items-center gap-2.5">
-                  <Phone className="w-4 h-4 text-[#D4AF37]" /> +234 800 SIP FINITY
+                  <Phone className="w-4 h-4 text-[#D4AF37]" /> {settings.phone}
                 </p>
                 <p className="flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 text-[#D4AF37]" /> concierge@sipfinityandmore.com
+                  <Mail className="w-4 h-4 text-[#D4AF37]" /> {settings.email}
                 </p>
                 <p className="flex items-center gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#D4AF37]" /> Victoria Island, Lagos
+                  <MapPin className="w-4 h-4 text-[#D4AF37]" /> {settings.address}
                 </p>
               </div>
             </div>
@@ -97,20 +112,20 @@ export function TestimonialsAndFooter() {
                 Follow Us
               </h4>
               <p className="text-sm text-[#A1A1AA]">
-                Behind-the-scenes pours &amp; seasonal cocktail drops.
+                Fresh pours, parfait layers &amp; Owambe highlights.
               </p>
               <a
                 href="#booking"
                 className="inline-flex items-center gap-2 text-sm text-[#F3E5AB] hover:text-[#D4AF37] transition-colors"
               >
-                <Instagram className="w-4 h-4" /> @sipfinityandmore
+                <Instagram className="w-4 h-4" /> {settings.instagramHandle}
               </a>
             </div>
           </div>
 
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#71717A]">
-            <p>© {new Date().getFullYear()} SIPFINITY &amp; MORE. All rights reserved.</p>
-            <p>Crafted for unforgettable celebrations.</p>
+            <p>© {new Date().getFullYear()} {settings.brandName}. All rights reserved.</p>
+            <p>{settings.motto} • Crafted in Nigeria.</p>
           </div>
         </div>
       </footer>

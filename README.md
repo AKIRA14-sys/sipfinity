@@ -1,25 +1,32 @@
-# SIPFINITY & MORE — Business Website & Booking Management System
+# SIPFINITY & MORE — *"Endless Taste, Zero Waste"*
 
-A luxury business website and interactive booking management system for **SIPFINITY & MORE** (Mobile Bar, Artisanal Cocktails & Bespoke Event Experiences), built with **React 19, TypeScript, Tailwind CSS v4, and Framer Motion**, configured for one-click **Vercel** deployment.
+A luxury Nigerian business website and Supabase-connected booking system for **SIPFINITY & MORE** — artisanal **Tigernut (Kunun Aya), Zobo, Parfait, and Yogurt**, built with **React 19, TypeScript, Tailwind CSS v4, Framer Motion, and Supabase**, configured for **Vercel** deployment.
 
 ## Features
 
-- **Premium Luxury UI/UX**: Obsidian & champagne-gold design system with `Cormorant Garamond` display typography and `Plus Jakarta Sans` UI typography.
+- **Authentic Nigerian Brand & Localization**:
+  - Motto: *"Endless Taste, Zero Waste"*
+  - Categories: **Tigernut**, **Zobo**, **Parfait**, **Yogurt**
+  - Pricing in **Nigerian Naira (`₦` / NGN)**
+  - Nigerian event types (Owambe & Traditional Weddings, White Weddings, Corporate & Office Catering, Birthdays, Bulk Packs), Nigerian cities, `+234` phone numbers, and WhatsApp quick-order/booking links.
+- **Supabase-Powered Dynamic Content & Bookings**:
+  - Reads `site_settings`, `products`, `packages`, `addons`, `media_assets` (photos & videos), and `testimonials` directly from Supabase so your separate **Admin Dashboard** repo can edit prices, images, videos, and text live.
+  - Submits event/bulk bookings directly to the Supabase `bookings` table (with graceful local fallback if Supabase env vars aren't configured yet).
+  - Includes `supabase/schema.sql` with all tables, Storage buckets (`images`, `videos`), and Row Level Security (RLS) policies.
 - **Desktop & Mobile Animations**:
-  - Scroll-linked parallax hero & ambient gold glow orbs
-  - Scroll progress bar & glassmorphic sticky header
-  - Animated mobile slide-over drawer with staggered links
-  - Shared-element `layoutId` filter pills for the Drink Menu and Admin Portal
-  - Hover micro-interactions on desktop and tactile tap feedback on mobile
-- **Interactive Multi-Step Booking Wizard**:
-  - Event type, date/time, venue, and guest count slider
-  - Package selection (*The Essence*, *The Signature*, *Royal Infinite*) + bespoke add-ons
-  - Live real-time quote estimator & instant booking reference generation
-- **Booking Management Portal (Admin Dashboard)**:
-  - Live KPI cards (Total Bookings, Confirmed Revenue, Pending Requests, Confirmed Events)
-  - Search & status filtering (`Pending`, `Confirmed`, `Completed`, `Cancelled`)
-  - Responsive desktop table & mobile cards with slide-over booking detail drawer
-  - Status updates, internal staff notes, manual booking creation, and `localStorage` persistence
+  - Scroll-linked parallax hero, ambient glow orbs, and top scroll progress bar
+  - Animated mobile slide-over navigation drawer with staggered links
+  - Shared-element `layoutId` category tabs and tactile hover/tap micro-interactions
+
+## Connect to Supabase
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Run `supabase/schema.sql` in the **SQL Editor** of your Supabase project.
+3. Add these environment variables in `.env` (locally) and in **Vercel → Project Settings → Environment Variables**:
+   ```bash
+   VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+   ```
 
 ## Local Development
 
@@ -27,9 +34,3 @@ A luxury business website and interactive booking management system for **SIPFIN
 npm install
 npm run dev
 ```
-
-## Deploy to Vercel
-
-1. Push this repository to GitHub (or merge the PR into `main`).
-2. Go to [vercel.com/new](https://vercel.com/new) and import `AKIRA14-sys/sipfinity`.
-3. Vercel automatically detects Vite and `vercel.json` (`npm run build` → `dist`). Click **Deploy**.

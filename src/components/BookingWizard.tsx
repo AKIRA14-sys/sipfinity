@@ -10,21 +10,24 @@ import {
   ArrowRight,
   ArrowLeft,
   CheckCircle2,
-  LayoutDashboard,
+  MessageCircle,
+  Loader2,
 } from 'lucide-react';
-import { ADDONS, EVENT_TYPES, PACKAGES } from '../data/catalog';
-import { Booking } from '../types/booking';
+import { EVENT_TYPES, NIGERIAN_LOCATIONS } from '../data/catalog';
+import { BookingAddon, BookingPayload, PackageTier, SiteSettings } from '../types/booking';
 import {
-  calculateEstimate,
-  formatCurrency,
+  calculateEstimateNgn,
+  formatNaira,
   generateBookingReference,
 } from '../utils/pricing';
+import { submitBooking } from '../services/siteData';
 
 interface BookingWizardProps {
+  settings: SiteSettings;
+  packages: PackageTier[];
+  addons: BookingAddon[];
   selectedPackageId: string;
   onSelectPackage: (id: string) => void;
-  onCreateBooking: (booking: Booking) => void;
-  onOpenAdmin: () => void;
 }
 
 const STEPS = [
@@ -34,32 +37,36 @@ const STEPS = [
 ];
 
 export function BookingWizard({
+  settings,
+  packages,
+  addons,
   selectedPackageId,
   onSelectPackage,
-  onCreateBooking,
-  onOpenAdmin,
 }: BookingWizardProps) {
   const [step, setStep] = useState(1);
   const [eventType, setEventType] = useState(EVENT_TYPES[0]);
   const [eventDate, setEventDate] = useState('2026-12-28');
-  const [eventTime, setEventTime] = useState('18:00');
+  const [eventTime, setEventTime] = useState('14:00');
+  const [stateOrCity, setStateOrCity] = useState(NIGERIAN_LOCATIONS[0]);
   const [venue, setVenue] = useState('');
-  const [guestCount, setGuestCount] = useState(80);
-  const [addonIds, setAddonIds] = useState<string[]>(['monogram-ice']);
+  const [guestCount, setGuestCount] = useState(100);
+  const [addonIds, setAddonIds] = useState<string[]>([]);
 
   const [clientName, setClientName] = useState('');
   const [clientEmail, setClientEmail] = useState('');
   const [clientPhone, setClientPhone] = useState('');
   const [specialRequests, setSpecialRequests] = useState('');
   const [error, setError] = useState('');
-  const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [confirmedBooking, setConfirmedBooking] = useState<BookingPayload | null>(null);
 
   useEffect(() => {
     setError('');
   }, [step]);
 
-  const currentPkg = PACKAGES.find((p) => p.id === selectedPackageId) ?? PACKAGES[1];
-  const liveEstimate = calculateEstimate(selectedPackageId, guestCount, addonIds);
+  const currentPkg =
+    packages.find((p) => p.id === selectedPackageId) ?? packages[1] ?? packages[0];
+  const liveEstimate = calculateEstimateNgn(currentPkg, guestCount, addons, addonIds);
 
   const toggleAddon = (id: string) => {
     setAddonIds((prev) =>
@@ -70,22 +77,24 @@ export function BookingWizard({
   const handleNext = () => {
     if (step === 1) {
       if (!eventDate || !venue.trim()) {
-        setError('Please select an event date and enter your venue or city.');
+        setError('Please select an event date and enter your venue or address.');
         return;
       }
     }
     setStep((s) => Math.min(3, s + 1));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!clientName.trim() || !clientEmail.trim() || !clientPhone.trim()) {
-      setError('Please complete your name, email, and phone number.');
+      setError('Please complete your full name, email, and Nigerian phone/WhatsApp number.');
       return;
     }
 
-    const newBooking: Booking = {
-      id: `bk-${Date.now()}`,
+    setSubmitting(true);
+    setError('');
+
+    const payload: BookingPayload = {
       reference: generateBookingReference(),
       clientName: clientName.trim(),
       clientEmail: clientEmail.trim(),
@@ -93,19 +102,20 @@ export function BookingWizard({
       eventType,
       eventDate,
       eventTime,
+      stateOrCity,
       venue: venue.trim(),
       guestCount,
       packageId: currentPkg.id,
       packageName: currentPkg.name,
       addonIds,
-      totalEstimate: liveEstimate,
+      totalEstimateNgn: liveEstimate,
       status: 'pending',
       specialRequests: specialRequests.trim() || undefined,
-      createdAt: new Date().toISOString(),
     };
 
-    onCreateBooking(newBooking);
-    setConfirmedBooking(newBooking);
+    await submitBooking(payload);
+    setSubmitting(false);
+    setConfirmedBooking(payload);
   };
 
   const resetForm = () => {
@@ -116,6 +126,11 @@ export function BookingWizard({
     setClientEmail('');
     setClientPhone('');
     setSpecialRequests('');
+  };
+
+  const buildWhatsappConfirmUrl = (bk: BookingPayload) => {
+    const msg = `Hello SIPFINITY & MORE! I just submitted booking ${bk.reference} for ${bk.eventType} on ${bk.eventDate} (${bk.guestCount} guests, ${bk.packageName} — Est. ${formatNaira(bk.totalEstimateNgn)}). Venue: ${bk.venue}, ${bk.stateOrCity}.`;
+    return `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(msg)}`;
   };
 
   return (
@@ -130,14 +145,14 @@ export function BookingWizard({
           className="text-center max-w-2xl mx-auto mb-12"
         >
           <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-medium">
-            Instant Concierge Booking
+            Instant Nigerian Event Booking
           </span>
           <h2 className="font-display text-4xl sm:text-5xl font-medium mt-3 text-[#FAF8F5]">
-            Reserve Your <span className="italic gold-gradient-text">Experience</span>
+            Reserve Your <span className="italic gold-gradient-text">Sipfinity Bar</span>
           </h2>
           <p className="text-sm sm:text-base text-[#A1A1AA] mt-3">
-            Configure your event in 60 seconds for a live estimate and immediate booking
-            reference.
+            Book Tigernut, Zobo, Parfait &amp; Yogurt catering for your Owambe, wedding, or
+            corporate event with instant Naira (₦) pricing.
           </p>
         </motion.div>
 
@@ -164,14 +179,14 @@ export function BookingWizard({
                     Booking Request Received
                   </span>
                   <h3 className="font-display text-3xl sm:text-4xl text-[#FAF8F5] mt-1">
-                    Cheers, {confirmedBooking.clientName.split(' ')[0]}!
+                    Thank you, {confirmedBooking.clientName.split(' ')[0]}!
                   </h3>
                   <p className="text-sm text-[#A1A1AA] mt-2">
-                    Your reference code is{' '}
+                    Your booking reference is{' '}
                     <span className="font-mono font-semibold text-[#F3E5AB]">
                       {confirmedBooking.reference}
                     </span>
-                    . Our concierge will reach out within 2 hours.
+                    . Our Lagos team will contact you shortly.
                   </p>
                 </div>
 
@@ -181,9 +196,9 @@ export function BookingWizard({
                     <p className="text-[#FAF8F5] font-medium">{confirmedBooking.eventType}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-[#A1A1AA]">Date &amp; Time</p>
+                    <p className="text-xs text-[#A1A1AA]">Date &amp; Location</p>
                     <p className="text-[#FAF8F5] font-medium">
-                      {confirmedBooking.eventDate} at {confirmedBooking.eventTime}
+                      {confirmedBooking.eventDate} · {confirmedBooking.stateOrCity}
                     </p>
                   </div>
                   <div>
@@ -195,20 +210,21 @@ export function BookingWizard({
                   <div>
                     <p className="text-xs text-[#A1A1AA]">Estimated Total</p>
                     <p className="text-[#F3E5AB] font-semibold">
-                      {formatCurrency(confirmedBooking.totalEstimate)}
+                      {formatNaira(confirmedBooking.totalEstimateNgn)}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-                  <motion.button
-                    whileTap={{ scale: 0.97 }}
-                    onClick={onOpenAdmin}
-                    className="px-6 py-3 rounded-full gold-shimmer-bg text-[#09090B] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                  <a
+                    href={buildWhatsappConfirmUrl(confirmedBooking)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-6 py-3 rounded-full bg-emerald-500 text-[#09090B] text-sm font-semibold flex items-center justify-center gap-2 hover:bg-emerald-400 transition-colors"
                   >
-                    <LayoutDashboard className="w-4 h-4" />
-                    Manage in Admin Portal
-                  </motion.button>
+                    <MessageCircle className="w-4 h-4" />
+                    Fast-Track on WhatsApp
+                  </a>
                   <button
                     onClick={resetForm}
                     className="px-6 py-3 rounded-full border border-white/15 text-[#E7E2D8] hover:bg-white/5 text-sm font-medium cursor-pointer"
@@ -271,7 +287,7 @@ export function BookingWizard({
                       >
                         <div>
                           <label className="block text-xs uppercase tracking-wider text-[#A1A1AA] mb-2">
-                            Event Type
+                            Event / Order Type
                           </label>
                           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                             {EVENT_TYPES.map((type) => (
@@ -316,17 +332,35 @@ export function BookingWizard({
                           </div>
                         </div>
 
-                        <div>
-                          <label className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-[#A1A1AA] mb-2">
-                            <MapPin className="w-3.5 h-3.5 text-[#D4AF37]" /> Venue / Location
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="e.g., The Landmark Centre, Victoria Island"
-                            value={venue}
-                            onChange={(e) => setVenue(e.target.value)}
-                            className="w-full px-4 py-3 rounded-xl bg-[#09090B]/70 border border-white/15 focus:border-[#D4AF37] focus:outline-none text-sm text-[#FAF8F5] placeholder:text-[#52525B]"
-                          />
+                        <div className="grid sm:grid-cols-2 gap-4">
+                          <div>
+                            <label className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-[#A1A1AA] mb-2">
+                              <MapPin className="w-3.5 h-3.5 text-[#D4AF37]" /> City / Area
+                            </label>
+                            <select
+                              value={stateOrCity}
+                              onChange={(e) => setStateOrCity(e.target.value)}
+                              className="w-full px-4 py-3 rounded-xl bg-[#09090B]/70 border border-white/15 focus:border-[#D4AF37] focus:outline-none text-sm text-[#FAF8F5]"
+                            >
+                              {NIGERIAN_LOCATIONS.map((loc) => (
+                                <option key={loc} value={loc}>
+                                  {loc}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-xs uppercase tracking-wider text-[#A1A1AA] mb-2">
+                              Venue Name / Address
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="e.g., Landmark Centre, VI"
+                              value={venue}
+                              onChange={(e) => setVenue(e.target.value)}
+                              className="w-full px-4 py-3 rounded-xl bg-[#09090B]/70 border border-white/15 focus:border-[#D4AF37] focus:outline-none text-sm text-[#FAF8F5] placeholder:text-[#52525B]"
+                            />
+                          </div>
                         </div>
 
                         <div>
@@ -341,16 +375,16 @@ export function BookingWizard({
                           <input
                             type="range"
                             min={20}
-                            max={400}
-                            step={5}
+                            max={500}
+                            step={10}
                             value={guestCount}
                             onChange={(e) => setGuestCount(Number(e.target.value))}
                             className="w-full accent-[#D4AF37] cursor-pointer"
                           />
                           <div className="flex justify-between text-[11px] text-[#71717A] mt-1">
                             <span>20 (Intimate)</span>
-                            <span>150 (Grand)</span>
-                            <span>400 (Gala)</span>
+                            <span>200 (Owambe)</span>
+                            <span>500 (Grand Gala)</span>
                           </div>
                         </div>
                       </motion.div>
@@ -370,7 +404,7 @@ export function BookingWizard({
                             Choose Package
                           </label>
                           <div className="grid sm:grid-cols-3 gap-3">
-                            {PACKAGES.map((pkg) => {
+                            {packages.map((pkg) => {
                               const active = selectedPackageId === pkg.id;
                               return (
                                 <button
@@ -387,7 +421,8 @@ export function BookingWizard({
                                     {pkg.name}
                                   </p>
                                   <p className="text-xs text-[#D4AF37] mt-1">
-                                    {formatCurrency(pkg.basePrice)} + ${pkg.pricePerGuest}/guest
+                                    {formatNaira(pkg.basePriceNgn)} +{' '}
+                                    {formatNaira(pkg.pricePerGuestNgn)}/guest
                                   </p>
                                 </button>
                               );
@@ -397,10 +432,10 @@ export function BookingWizard({
 
                         <div>
                           <label className="block text-xs uppercase tracking-wider text-[#A1A1AA] mb-3">
-                            Bespoke Upgrades &amp; Add-ons
+                            Optional Add-ons
                           </label>
                           <div className="space-y-2.5">
-                            {ADDONS.map((addon) => {
+                            {addons.map((addon) => {
                               const checked = addonIds.includes(addon.id);
                               return (
                                 <button
@@ -423,7 +458,7 @@ export function BookingWizard({
                                   </div>
                                   <div className="flex items-center gap-3 shrink-0">
                                     <span className="text-sm font-semibold text-[#F3E5AB]">
-                                      +{formatCurrency(addon.price)}
+                                      +{formatNaira(addon.priceNgn)}
                                     </span>
                                     <span
                                       className={`w-5 h-5 rounded-md flex items-center justify-center border ${
@@ -458,7 +493,7 @@ export function BookingWizard({
                           </label>
                           <input
                             type="text"
-                            placeholder="Your full name"
+                            placeholder="e.g., Chisom Okafor"
                             value={clientName}
                             onChange={(e) => setClientName(e.target.value)}
                             className="w-full px-4 py-3 rounded-xl bg-[#09090B]/70 border border-white/15 focus:border-[#D4AF37] focus:outline-none text-sm text-[#FAF8F5]"
@@ -480,11 +515,11 @@ export function BookingWizard({
                           </div>
                           <div>
                             <label className="block text-xs uppercase tracking-wider text-[#A1A1AA] mb-2">
-                              Phone / WhatsApp
+                              Phone / WhatsApp (+234)
                             </label>
                             <input
                               type="tel"
-                              placeholder="+234 800 000 0000"
+                              placeholder="+234 809 000 0000"
                               value={clientPhone}
                               onChange={(e) => setClientPhone(e.target.value)}
                               className="w-full px-4 py-3 rounded-xl bg-[#09090B]/70 border border-white/15 focus:border-[#D4AF37] focus:outline-none text-sm text-[#FAF8F5]"
@@ -494,11 +529,11 @@ export function BookingWizard({
 
                         <div>
                           <label className="block text-xs uppercase tracking-wider text-[#A1A1AA] mb-2">
-                            Special Requests or Drink Preferences (Optional)
+                            Flavor Preferences or Notes (Optional)
                           </label>
                           <textarea
                             rows={3}
-                            placeholder="Color theme, custom signature cocktail ideas, dietary preferences..."
+                            placeholder="Extra ginger in Tigernut, unsweetened Greek yogurt, event color theme..."
                             value={specialRequests}
                             onChange={(e) => setSpecialRequests(e.target.value)}
                             className="w-full px-4 py-3 rounded-xl bg-[#09090B]/70 border border-white/15 focus:border-[#D4AF37] focus:outline-none text-sm text-[#FAF8F5]"
@@ -534,10 +569,19 @@ export function BookingWizard({
                     ) : (
                       <motion.button
                         whileTap={{ scale: 0.97 }}
+                        disabled={submitting}
                         type="submit"
-                        className="px-7 py-3 rounded-full gold-shimmer-bg text-[#09090B] text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-lg shadow-[#D4AF37]/20"
+                        className="px-7 py-3 rounded-full gold-shimmer-bg text-[#09090B] text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-lg shadow-[#D4AF37]/20 disabled:opacity-60"
                       >
-                        <Sparkles className="w-4 h-4" /> Confirm Booking Request
+                        {submitting ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" /> Submitting...
+                          </>
+                        ) : (
+                          <>
+                            <Sparkles className="w-4 h-4" /> Confirm Booking Request
+                          </>
+                        )}
                       </motion.button>
                     )}
                   </div>
@@ -550,7 +594,7 @@ export function BookingWizard({
           <div className="lg:col-span-4 rounded-3xl glass-panel-subtle p-6 sm:p-7 sticky top-28 space-y-5">
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <span className="text-xs uppercase tracking-[0.2em] text-[#D4AF37] font-semibold">
-                Live Quote Summary
+                Live Quote (NGN)
               </span>
               <Sparkles className="w-4 h-4 text-[#D4AF37]" />
             </div>
@@ -562,14 +606,14 @@ export function BookingWizard({
               </div>
               <div className="flex justify-between">
                 <span className="text-[#A1A1AA]">Base Setup</span>
-                <span className="text-[#FAF8F5]">{formatCurrency(currentPkg.basePrice)}</span>
+                <span className="text-[#FAF8F5]">{formatNaira(currentPkg.basePriceNgn)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#A1A1AA]">
-                  Guests ({guestCount} × ${currentPkg.pricePerGuest})
+                  Guests ({guestCount} × {formatNaira(currentPkg.pricePerGuestNgn)})
                 </span>
                 <span className="text-[#FAF8F5]">
-                  {formatCurrency(guestCount * currentPkg.pricePerGuest)}
+                  {formatNaira(guestCount * currentPkg.pricePerGuestNgn)}
                 </span>
               </div>
 
@@ -577,12 +621,12 @@ export function BookingWizard({
                 <div className="pt-2 border-t border-white/10 space-y-2">
                   <p className="text-xs uppercase tracking-wider text-[#A1A1AA]">Add-ons</p>
                   {addonIds.map((id) => {
-                    const addon = ADDONS.find((a) => a.id === id);
+                    const addon = addons.find((a) => a.id === id);
                     if (!addon) return null;
                     return (
                       <div key={id} className="flex justify-between text-xs">
                         <span className="text-[#E7E2D8]">{addon.name}</span>
-                        <span className="text-[#F3E5AB]">+{formatCurrency(addon.price)}</span>
+                        <span className="text-[#F3E5AB]">+{formatNaira(addon.priceNgn)}</span>
                       </div>
                     );
                   })}
@@ -597,15 +641,15 @@ export function BookingWizard({
                 </span>
                 <motion.span
                   key={liveEstimate}
-                  initial={{ scale: 1.08, opacity: 0.7 }}
+                  initial={{ scale: 1.06, opacity: 0.7 }}
                   animate={{ scale: 1, opacity: 1 }}
                   className="font-display text-3xl sm:text-4xl font-semibold gold-gradient-text"
                 >
-                  {formatCurrency(liveEstimate)}
+                  {formatNaira(liveEstimate)}
                 </motion.span>
               </div>
               <p className="text-[11px] text-[#71717A] mt-2">
-                No payment required today. A 50% deposit secures your date upon consultation.
+                No payment required today. Bank transfer / Paystack invoice sent upon confirmation.
               </p>
             </div>
           </div>

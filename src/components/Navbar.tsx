@@ -1,21 +1,21 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
-import { Menu, X, Sparkles, CalendarCheck, LayoutDashboard, ArrowRight } from 'lucide-react';
+import { Menu, X, Leaf, CalendarCheck, MessageCircle, ArrowRight } from 'lucide-react';
+import { SiteSettings } from '../types/booking';
 
 interface NavbarProps {
-  activeView: 'website' | 'admin';
-  onSwitchView: (view: 'website' | 'admin') => void;
-  pendingCount: number;
+  settings: SiteSettings;
 }
 
 const NAV_LINKS = [
-  { label: 'Experiences', href: '#experiences' },
+  { label: 'Zero Waste', href: '#experiences' },
   { label: 'Menu', href: '#menu' },
+  { label: 'Gallery', href: '#gallery' },
   { label: 'Packages', href: '#packages' },
   { label: 'Reviews', href: '#reviews' },
 ];
 
-export function Navbar({ activeView, onSwitchView, pendingCount }: NavbarProps) {
+export function Navbar({ settings }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -34,17 +34,12 @@ export function Navbar({ activeView, onSwitchView, pendingCount }: NavbarProps) 
 
   const handleNavClick = (href: string) => {
     setMobileOpen(false);
-    if (activeView !== 'website') {
-      onSwitchView('website');
-      setTimeout(() => {
-        const el = document.querySelector(href);
-        el?.scrollIntoView({ behavior: 'smooth' });
-      }, 120);
-    } else {
-      const el = document.querySelector(href);
-      el?.scrollIntoView({ behavior: 'smooth' });
-    }
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
   };
+
+  const whatsappUrl = `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(
+    'Hello SIPFINITY & MORE! I would like to place an order or inquire about an event booking.'
+  )}`;
 
   return (
     <>
@@ -54,17 +49,14 @@ export function Navbar({ activeView, onSwitchView, pendingCount }: NavbarProps) 
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'bg-[#09090B]/85 backdrop-blur-xl border-b border-[#D4AF37]/15 py-3 shadow-2xl shadow-black/40'
+            ? 'bg-[#09090B]/88 backdrop-blur-xl border-b border-[#D4AF37]/15 py-3 shadow-2xl shadow-black/40'
             : 'bg-transparent py-5'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           {/* Brand Logo */}
           <button
-            onClick={() => {
-              onSwitchView('website');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="flex items-center gap-2.5 group text-left cursor-pointer"
           >
             <motion.div
@@ -72,20 +64,20 @@ export function Navbar({ activeView, onSwitchView, pendingCount }: NavbarProps) 
               whileTap={{ scale: 0.95 }}
               className="w-9 h-9 rounded-full gold-shimmer-bg flex items-center justify-center text-[#09090B] shadow-lg shadow-[#D4AF37]/25"
             >
-              <Sparkles className="w-4 h-4" />
+              <Leaf className="w-4 h-4" />
             </motion.div>
             <div>
               <span className="font-display text-xl sm:text-2xl font-semibold tracking-wider text-[#FAF8F5] block leading-none">
                 SIPFINITY <span className="gold-gradient-text">&amp; MORE</span>
               </span>
-              <span className="text-[10px] uppercase tracking-[0.26em] text-[#A1A1AA] hidden sm:block mt-0.5">
-                Luxury Mobile Bar
+              <span className="text-[10px] uppercase tracking-[0.22em] text-[#A1A1AA] hidden sm:block mt-0.5">
+                {settings.motto}
               </span>
             </div>
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden md:flex items-center gap-7">
             {NAV_LINKS.map((link) => (
               <button
                 key={link.href}
@@ -100,24 +92,17 @@ export function Navbar({ activeView, onSwitchView, pendingCount }: NavbarProps) 
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-3">
-            <motion.button
+            <motion.a
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => onSwitchView(activeView === 'admin' ? 'website' : 'admin')}
-              className={`relative flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium tracking-wide transition-all cursor-pointer border ${
-                activeView === 'admin'
-                  ? 'bg-[#D4AF37]/15 border-[#D4AF37] text-[#F3E5AB]'
-                  : 'bg-white/5 border-white/10 text-[#E7E2D8] hover:border-[#D4AF37]/50'
-              }`}
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium tracking-wide bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/25 transition-colors"
             >
-              <LayoutDashboard className="w-3.5 h-3.5" />
-              {activeView === 'admin' ? 'View Website' : 'Admin Portal'}
-              {pendingCount > 0 && activeView !== 'admin' && (
-                <span className="ml-0.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-[#D4AF37] text-[#09090B]">
-                  {pendingCount}
-                </span>
-              )}
-            </motion.button>
+              <MessageCircle className="w-3.5 h-3.5" />
+              WhatsApp Order
+            </motion.a>
 
             <motion.button
               whileHover={{ scale: 1.03 }}
@@ -132,23 +117,16 @@ export function Navbar({ activeView, onSwitchView, pendingCount }: NavbarProps) 
 
           {/* Mobile Controls */}
           <div className="flex md:hidden items-center gap-2">
-            <motion.button
+            <motion.a
               whileTap={{ scale: 0.92 }}
-              onClick={() => onSwitchView(activeView === 'admin' ? 'website' : 'admin')}
-              className={`relative p-2.5 rounded-full border ${
-                activeView === 'admin'
-                  ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-[#F3E5AB]'
-                  : 'bg-white/5 border-white/10 text-[#FAF8F5]'
-              }`}
-              aria-label="Toggle Booking Management Portal"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="p-2.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300"
+              aria-label="WhatsApp Order"
             >
-              <LayoutDashboard className="w-4 h-4" />
-              {pendingCount > 0 && activeView !== 'admin' && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 text-[10px] font-bold rounded-full bg-[#D4AF37] text-[#09090B] flex items-center justify-center">
-                  {pendingCount}
-                </span>
-              )}
-            </motion.button>
+              <MessageCircle className="w-4 h-4" />
+            </motion.a>
 
             <motion.button
               whileTap={{ scale: 0.9 }}
@@ -162,12 +140,10 @@ export function Navbar({ activeView, onSwitchView, pendingCount }: NavbarProps) 
         </div>
 
         {/* Scroll Progress Bar */}
-        {activeView === 'website' && (
-          <motion.div
-            style={{ scaleX }}
-            className="h-[2px] bg-gradient-to-r from-[#A6821F] via-[#F3E5AB] to-[#D4AF37] origin-left absolute bottom-0 inset-x-0"
-          />
-        )}
+        <motion.div
+          style={{ scaleX }}
+          className="h-[2px] bg-gradient-to-r from-[#A6821F] via-[#F3E5AB] to-[#D4AF37] origin-left absolute bottom-0 inset-x-0"
+        />
       </motion.header>
 
       {/* Mobile Animated Drawer */}
@@ -190,9 +166,14 @@ export function Navbar({ activeView, onSwitchView, pendingCount }: NavbarProps) 
             >
               <div>
                 <div className="flex items-center justify-between pb-6 border-b border-white/10">
-                  <span className="font-display text-xl font-semibold tracking-wider">
-                    SIPFINITY <span className="gold-gradient-text">&amp; MORE</span>
-                  </span>
+                  <div>
+                    <span className="font-display text-xl font-semibold tracking-wider block">
+                      SIPFINITY <span className="gold-gradient-text">&amp; MORE</span>
+                    </span>
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37]">
+                      {settings.motto}
+                    </span>
+                  </div>
                   <button
                     onClick={() => setMobileOpen(false)}
                     className="p-2 rounded-full bg-white/5 text-[#A1A1AA]"
@@ -219,17 +200,15 @@ export function Navbar({ activeView, onSwitchView, pendingCount }: NavbarProps) 
               </div>
 
               <div className="space-y-3 pt-6 border-t border-white/10">
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onSwitchView(activeView === 'admin' ? 'website' : 'admin');
-                  }}
-                  className="w-full py-3 px-4 rounded-xl border border-[#D4AF37]/40 text-[#F3E5AB] text-sm font-medium flex items-center justify-center gap-2"
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full py-3 px-4 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-sm font-medium flex items-center justify-center gap-2"
                 >
-                  <LayoutDashboard className="w-4 h-4" />
-                  {activeView === 'admin' ? 'Back to Website' : `Booking Portal (${pendingCount} Pending)`}
-                </motion.button>
+                  <MessageCircle className="w-4 h-4" />
+                  Order on WhatsApp
+                </a>
                 <motion.button
                   whileTap={{ scale: 0.97 }}
                   onClick={() => handleNavClick('#booking')}

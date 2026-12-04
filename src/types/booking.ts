@@ -1,9 +1,40 @@
 export type BookingStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled';
 
+export type ProductCategory = 'Tigernut' | 'Zobo' | 'Parfait' | 'Yogurt';
+
+export interface SiteSettings {
+  brandName: string;
+  motto: string;
+  heroBadge: string;
+  heroHeadline: string;
+  heroSubheadline: string;
+  heroImageUrl?: string;
+  heroVideoUrl?: string;
+  phone: string;
+  whatsappNumber: string;
+  email: string;
+  address: string;
+  instagramHandle: string;
+}
+
+export interface ProductItem {
+  id: string;
+  name: string;
+  category: ProductCategory;
+  priceNgn: number;
+  sizeLabel: string;
+  tastingNotes: string;
+  ingredients: string;
+  badge?: string;
+  imageUrl?: string;
+  isAvailable: boolean;
+  accent: string;
+}
+
 export interface BookingAddon {
   id: string;
   name: string;
-  price: number;
+  priceNgn: number;
   description: string;
 }
 
@@ -11,26 +42,33 @@ export interface PackageTier {
   id: string;
   name: string;
   tagline: string;
-  basePrice: number;
-  pricePerGuest: number;
+  basePriceNgn: number;
+  pricePerGuestNgn: number;
   durationHours: number;
-  bartenders: number;
+  serversCount: number;
   featured?: boolean;
   features: string[];
 }
 
-export interface DrinkItem {
+export interface MediaAsset {
   id: string;
-  name: string;
-  category: 'Signature Cocktails' | 'Artisanal Mocktails' | 'Champagne & Bubbles';
-  notes: string;
-  ingredients: string;
-  badge?: string;
-  accent: string;
+  title: string;
+  caption?: string;
+  mediaType: 'image' | 'video';
+  url: string;
+  thumbnailUrl?: string;
+  featured?: boolean;
 }
 
-export interface Booking {
+export interface TestimonialItem {
   id: string;
+  clientName: string;
+  roleOrEvent: string;
+  quote: string;
+  rating: number;
+}
+
+export interface BookingPayload {
   reference: string;
   clientName: string;
   clientEmail: string;
@@ -38,14 +76,13 @@ export interface Booking {
   eventType: string;
   eventDate: string;
   eventTime: string;
+  stateOrCity: string;
   venue: string;
   guestCount: number;
   packageId: string;
   packageName: string;
   addonIds: string[];
-  totalEstimate: number;
+  totalEstimateNgn: number;
   status: BookingStatus;
   specialRequests?: string;
-  internalNotes?: string;
-  createdAt: string;
 }

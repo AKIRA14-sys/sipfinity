@@ -1,14 +1,16 @@
 import { motion } from 'framer-motion';
 import { Check, Sparkles, ArrowRight } from 'lucide-react';
-import { PACKAGES } from '../data/catalog';
-import { formatCurrency } from '../utils/pricing';
+import { PackageTier } from '../types/booking';
+import { formatNaira } from '../utils/pricing';
 
 interface PackagesSectionProps {
+  packages: PackageTier[];
   selectedPackageId: string;
   onSelectPackage: (packageId: string) => void;
 }
 
 export function PackagesSection({
+  packages,
   selectedPackageId,
   onSelectPackage,
 }: PackagesSectionProps) {
@@ -18,7 +20,7 @@ export function PackagesSection({
   };
 
   return (
-    <section id="packages" className="py-20 sm:py-28 relative">
+    <section id="packages" className="py-20 sm:py-28 bg-[#0E0E12] border-t border-white/5 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -27,19 +29,19 @@ export function PackagesSection({
           className="text-center max-w-2xl mx-auto mb-14"
         >
           <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-medium">
-            Transparent Pricing
+            Transparent Naira Pricing
           </span>
           <h2 className="font-display text-4xl sm:text-5xl font-medium mt-3 text-[#FAF8F5]">
-            Curated Event <span className="italic gold-gradient-text">Packages</span>
+            Owambe &amp; Event <span className="italic gold-gradient-text">Packages</span>
           </h2>
           <p className="text-sm sm:text-base text-[#A1A1AA] mt-4">
-            Select a tier to customize your guest count and add-ons in our instant booking
-            estimator below.
+            Select a tier to customize your guest count and add-ons in our instant Naira (₦)
+            booking estimator below.
           </p>
         </motion.div>
 
         <div className="grid lg:grid-cols-3 gap-6 items-stretch">
-          {PACKAGES.map((pkg, idx) => {
+          {packages.map((pkg, idx) => {
             const isSelected = selectedPackageId === pkg.id;
             return (
               <motion.div
@@ -75,13 +77,13 @@ export function PackagesSection({
                   <div className="mt-6 pb-6 border-b border-white/10">
                     <div className="flex items-baseline gap-2">
                       <span className="font-display text-4xl sm:text-5xl font-semibold gold-gradient-text">
-                        {formatCurrency(pkg.basePrice)}
+                        {formatNaira(pkg.basePriceNgn)}
                       </span>
                       <span className="text-xs text-[#A1A1AA]">base setup</span>
                     </div>
                     <p className="text-xs text-[#E7E2D8]/80 mt-1.5">
-                      + {formatCurrency(pkg.pricePerGuest)} per guest · {pkg.bartenders}{' '}
-                      {pkg.bartenders > 1 ? 'Mixologists' : 'Mixologist'}
+                      + {formatNaira(pkg.pricePerGuestNgn)} per guest · {pkg.serversCount}{' '}
+                      {pkg.serversCount > 1 ? 'Servers' : 'Server'}
                     </p>
                   </div>
 
